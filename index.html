@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>MindMirror · 人格镜像</title>
+<style>
+:root{--bg:#1A1A2E;--card:#252540;--accent:#7C4DFF;--fg:#E0E0E0;--fg2:#8888AA;--obg:#303055;--good:#00E676;--mid:#7C4DFF;--low:#FF5252}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Microsoft YaHei UI','PingFang SC',sans-serif;background:var(--bg);color:var(--fg);max-width:640px;margin:0 auto;padding:10px;min-height:100vh}
+.tb{background:var(--accent);color:#fff;padding:12px 20px;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:space-between}
+.tb h1{font-size:17px;margin:0}.tb .sub{font-size:10px;opacity:.7}
+.ib{display:flex;gap:10px;padding:5px 16px;background:#303055;border:1px solid var(--accent);border-top:none;font-size:11px}
+.ib a{color:var(--accent);text-decoration:none}
+.card{background:var(--card);padding:20px 16px;border:1px solid #303055;border-top:none;border-radius:0 0 10px 10px;min-height:420px}
+#homeView{text-align:center}.emoji{font-size:50px;margin:30px 0 12px}
+#homeView h2{font-size:19px;color:var(--accent);margin-bottom:4px}
+#homeView .hs{font-size:11px;color:var(--fg2);margin-bottom:18px}
+.bs{padding:16px 44px;border:none;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;font-size:16px;font-weight:700;margin-top:10px}
+#quizView{display:none;text-align:left}
+#quizView .pg{font-size:11px;color:var(--fg2);margin-bottom:6px}
+#quizView .qt{font-size:13px;line-height:1.7;margin-bottom:14px;color:var(--fg)}
+#quizView .opt{display:block;width:100%;padding:11px 14px;margin-bottom:5px;text-align:left;background:var(--obg);border:none;border-radius:7px;color:var(--fg);cursor:pointer;font-size:12px;line-height:1.5;transition:all .12s}
+#quizView .opt:hover{background:#3A3A66}
+#quizView .opt.sel{background:var(--accent);color:#fff}
+#resultView{display:none;text-align:left}
+#resultView h2{font-size:18px;color:var(--accent);text-align:center;margin-bottom:10px}
+.pcard{background:linear-gradient(135deg,#303055,#2A2A4A);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:14px;text-align:center}
+.pcard .pname{font-size:19px;font-weight:800;color:var(--accent)}
+.pcard .pdesc{font-size:11px;color:var(--fg2);line-height:1.6;margin-top:6px}
+.pcard .pegg{font-size:12px;font-weight:700;color:#FFD54F;margin-top:8px}
+.pcard .peggd{font-size:10px;color:#8888AA;line-height:1.5;margin-top:2px}
+.tsbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#303055;border-radius:8px;margin-bottom:10px}
+.tsbar .tsl{font-size:14px;font-weight:700;color:#fff}.tsbar .tsp{font-size:16px;font-weight:700;color:var(--accent)}
+.tbar{height:8px;background:#404070;border-radius:4px;overflow:hidden;margin-bottom:6px}
+.tbar-fill{height:100%;border-radius:4px;transition:width .8s}
+.radar{display:flex;justify-content:center;margin:8px 0 6px;background:var(--bg);border-radius:10px;padding:6px}
+.dim{margin-bottom:10px}
+.dn{font-size:11px;font-weight:700;color:#CCCCDD;margin-bottom:2px;display:flex;justify-content:space-between}
+.dn .ds{font-size:12px;font-weight:700}
+.db{height:10px;background:#404070;border-radius:5px;overflow:hidden;margin-bottom:3px}
+.dbf{height:100%;border-radius:5px;transition:width .8s}
+.dd{font-size:10px;color:var(--fg2);line-height:1.55;margin-bottom:4px}
+.summ{text-align:center;color:#AAAACC;font-size:11px;line-height:1.8;margin:14px 0;padding:12px;background:var(--bg);border-radius:8px}
+.rbtns{display:flex;gap:8px;margin-bottom:10px}
+.rbtns button{flex:1;padding:11px 4px;border:none;border-radius:8px;background:#303055;color:var(--fg);cursor:pointer;font-size:11px;font-weight:600;transition:all .12s}
+.rbtns button:hover{background:#3A3A66;color:#fff}
+.brs{display:block;width:100%;padding:14px;border:none;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer;font-size:14px;font-weight:700}
+.hist{background:var(--bg);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:10px;color:var(--fg2);line-height:1.7}
+.hist b{color:#CCCCDD}
+.hist .hv{color:var(--accent);font-weight:700}
+footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}footer a{color:var(--accent);text-decoration:none}
+@media print{
+  body{background:#fff;color:#000}
+  .tb,.ib,footer,#homeView,#quizView,#mo,.rbtns{display:none!important}
+  .card{border:none;padding:0;background:#fff;color:#000;min-height:0}
+  #resultView{display:block!important;color:#000}
+  #resultView h2,#resultView .tsl{color:#333!important}
+  .tsbar,.pcard{background:#f4f4f4!important;border-color:#ddd}
+  .pcard .pname{color:#5B2FC7}
+  .dbf,.tbar-fill{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .dd,.summ,.hist,.pcard .pdesc,.pcard .peggd{color:#555}
+}
+</style>
+</head>
+<body>
+<div class="tb">
+  <div style="display:flex;align-items:center;gap:10px"><h1>🧠 MindMirror</h1><span class="sub">永远的兰兰</span></div>
+  <div style="display:flex;gap:6px">
+    <a href="https://github.com/podcatcher962/MindMirror/releases/latest" target="_blank" style="background:#4A148C;color:#fff;text-decoration:none;padding:6px 12px;border-radius:4px;font-size:12px;white-space:nowrap;font-weight:600">💻 桌面版</a>
+    <button onclick="toggleLang()" style="background:#4A148C;color:#fff;border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px" id="langBtn">中/EN</button>
+  </div>
+</div>
+<div class="ib">
+  <a href="#" onclick="showM('help');return false" id="lkH">📖 说明</a>
+  <a href="#" onclick="showM('disc');return false" id="lkD">⚠ 免责</a>
+  <a href="#" onclick="showM('about');return false" id="lkA">ℹ 关于</a>
+</div>
+<div class="card">
+<div id="homeView"><div class="emoji">🧠</div><h2 id="ht">MindMirror · 人格镜像</h2><div class="hs" id="hs">8题 · 8选项 · 6维画像 · 直指人心</div><button class="bs" onclick="start()" id="sBtn">🚀 开始答题</button><div id="resumeBox" style="font-size:11px;color:#8888AA;margin-top:10px"></div></div>
+<div id="quizView"><div class="pg" id="pg"></div><div class="qt" id="qt"></div><div id="ol"></div></div>
+<div id="resultView">
+  <h2 id="rt">🔮 你的人格画像</h2>
+  <div class="pcard" id="pcard"></div>
+  <div class="tsbar"><span class="tsl" id="tsl">总分</span><span class="tsp" id="tsp"></span></div>
+  <div class="tbar"><div class="tbar-fill" id="tbf" style="width:0%"></div></div>
+  <div class="radar" id="radarBox"></div>
+  <div id="rc"></div>
+  <div id="hist" class="hist"></div>
+  <div class="summ" id="sum"></div>
+  <div class="rbtns">
+    <button onclick="copyShare()" id="bShare">📋 复制分享</button>
+    <button onclick="exportTxt()" id="bExp">💾 导出报告</button>
+    <button onclick="printR()" id="bPrint">🖨 存 PDF</button>
+  </div>
+  <button class="brs" onclick="restart()" id="rBtn">🔄 再来一次</button>
+</div>
+</div>
+<footer><a href="https://github.com/podcatcher962/MindMirror" target="_blank">github.com/podcatcher962/MindMirror</a> · © 永远的兰兰</footer>
+<div id="mo" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:999;align-items:center;justify-content:center">
+  <div style="background:#252540;border-radius:10px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,0.4);font-size:13px;line-height:1.7;color:#E0E0E0">
+    <h2 style="margin:0 0 12px;font-size:18px;color:#7C4DFF" id="mT"></h2>
+    <div id="mB" style="white-space:pre-wrap"></div>
+    <button onclick="document.getElementById('mo').style.display='none'" style="margin-top:16px;padding:8px 24px;background:var(--accent);color:#fff;border:none;border-radius:5px;cursor:pointer;font-size:14px">✕ 关闭</button>
+  </div>
+</div>
+<script>
+var Q=[{q:"深夜11点，一封陌生邮件邀请你参加秘密AI内测项目，明天中午12点截止报名。你？",o:["马上回复，兴奋得睡不着","立刻调查这家公司的背景","放着，明天睡醒再说","先联系对方要更多信息","分享给朋友商量","觉得是诈骗直接删除","想去但担心风险","评估AI项目是不是真有价值"],s:[[3,1,0,0,3,1],[2,2,2,0,1,2],[0,0,0,0,0,0],[2,3,3,0,1,2],[1,1,1,2,0,1],[0,0,1,0,0,0],[1,0,1,0,0,1],[2,3,3,0,1,3]]},{q:"街上有两个人激烈争吵，一个人突然推了对方。现场没有人上前。你？",o:["立刻上前拉开","喊别打了","打110","录像保留证据","上前问怎么回事","紧张不知道怎么办","绕开走","观察再决定介入时机"],s:[[0,0,0,3,3,1],[1,0,0,2,2,1],[1,1,1,2,1,2],[1,1,2,0,1,1],[1,1,1,3,2,1],[0,0,0,2,0,0],[0,0,0,0,0,0],[1,1,2,1,1,2]]},{q:"一台时光机，只能用一次。你去哪里？",o:["2050年看未来","唐朝长安盛世","二战历史转折","回去跟童年自己说话","地球诞生的瞬间","问10年后的自己一个问题","不去，活在当下","给历史关键人物带消息"],s:[[3,1,1,0,2,3],[2,3,0,0,1,2],[1,2,1,0,2,2],[1,0,0,3,2,1],[3,2,0,0,2,3],[1,1,1,2,1,3],[0,0,0,1,0,1],[2,2,2,1,3,3]]},{q:"老板说了明显错误的话，全场沉默。你？",o:["举手礼貌指出","会后单独沟通","跟旁边同事吐槽","邮件委婉说明","沉默但记在心里","匿名群里说","先核实再决定","引导式提问让老板自己发现"],s:[[0,0,3,0,3,1],[0,0,2,1,2,2],[0,0,1,0,1,0],[1,0,2,1,1,1],[0,0,1,0,0,0],[0,0,2,0,2,0],[2,2,3,0,1,2],[1,1,3,2,1,2]]},{q:"AI能写代码画画了，十年内可能替代你。你怎么看？",o:["焦虑中已在学新技能","兴奋，人类解放的机会","我的工作不可替代","拥抱AI做工具","关注但暂不行动","觉得离我还远","担忧无措","相信社会会解决"],s:[[1,1,1,0,1,2],[3,2,2,0,2,3],[0,0,0,0,0,1],[2,3,2,0,2,3],[1,1,1,0,1,2],[0,0,0,0,0,0],[1,0,0,1,0,1],[0,0,0,1,0,1]]},{q:"突发战争，城市进入紧急状态。你第一反应？",o:["立刻查权威新闻","跟家人商量方案","冲去超市囤货","社交媒体表态","保持冷静正常生活","想参军当志愿者","联系朋友","不信真会打"],s:[[2,2,3,0,1,2],[1,1,2,2,2,3],[0,0,0,1,1,1],[1,0,1,0,2,1],[1,1,3,0,2,3],[1,1,0,3,3,1],[1,0,0,3,1,1],[0,0,0,0,0,0]]},{q:"外星人降临，联合国投票是否欢迎。你投？",o:["欢迎！最伟大的时刻","有条件欢迎先了解","反对太危险","弃权让专家决定","研究所有信息再说","欢迎但要求透明","觉得是骗局","无所谓"],s:[[3,1,0,0,2,1],[1,2,2,0,1,3],[0,0,2,0,2,1],[0,0,0,0,0,0],[2,3,3,0,1,3],[2,1,2,0,1,2],[0,1,3,0,1,0],[0,0,0,0,0,0]]},{q:"三十岁未婚，过年亲戚催婚。你？",o:["笑说快了快了","严肃说请尊重我的选择","转移话题","心里不爽不表现","直接说不结婚是我的决定","找借口离场","反问你觉得结婚就幸福吗","分析现代婚姻各种可能"],s:[[0,0,0,1,1,0],[0,0,3,0,3,1],[0,0,1,1,0,0],[0,0,0,1,0,0],[0,0,3,0,3,2],[0,0,0,0,0,0],[1,1,3,0,2,1],[1,2,3,1,1,2]]},{q:"比特币从6万跌到2万，你有10万闲钱。",o:["分批抄底越跌越买","观望等趋势","认为泡沫不碰","研究数据再定","买一点当交学费","死扛等下一轮","佩服但不参与","更关注技术"],s:[[1,1,1,0,3,1],[1,1,2,0,1,2],[0,1,2,0,0,1],[2,3,3,0,1,3],[2,1,0,0,2,0],[1,0,0,0,1,0],[0,0,0,0,0,0],[2,2,2,0,1,3]]},{q:"最好的朋友为救母挪用了公款，求你保密。",o:["劝TA自首陪TA去","保持沉默","匿名举报","帮TA想办法补钱","从此疏远","纠结痛苦不知道怎么办","先了解细节再说","找其他朋友商量"],s:[[0,0,2,3,2,2],[0,0,0,3,1,0],[0,0,3,0,3,1],[1,1,1,3,2,1],[0,0,0,0,0,0],[0,0,0,3,0,0],[1,2,3,2,1,2],[0,0,1,2,1,1]]},{q:"气温创新高，科学家说时间不多了。你为此做了什么？",o:["已大幅减碳足迹","关注但没实质改变","觉得个人没用需要国家行动","参与志愿活动","已换新能源车","不关心夸大其词","想改变但不知从何","这是下一代的事"],s:[[2,2,2,3,2,3],[1,1,0,2,0,1],[0,1,2,1,0,2],[2,1,1,3,3,2],[2,2,1,2,2,3],[0,0,0,0,0,0],[1,1,0,1,0,1],[0,0,0,0,0,0]]},{q:"陌生人在地铁给你让座（你不是老弱病孕）。",o:["开心接受道谢","疑惑认错人了","拒绝说快到了","坐下但不自在","心里暖暖的","尴尬装作没看到","接受主动聊天","分析为什么让座"],s:[[3,0,0,2,1,0],[0,0,2,0,0,0],[0,0,0,0,0,0],[0,0,0,1,0,0],[1,0,0,3,0,1],[0,0,0,0,0,0],[2,0,0,3,2,1],[2,2,3,1,0,1]]},{q:"美国对华芯片新限制，中国怎么应对？",o:["不计成本自研","边研边谈外交","找第三国替代","制裁对等回击","专注做好自己能做的","觉得影响被夸大","联合被遏制的国家","希望民间技术交流不受影响"],s:[[2,1,1,0,2,2],[1,2,3,0,1,3],[1,2,2,0,1,2],[0,0,0,0,2,0],[0,0,1,0,0,1],[0,0,0,0,0,0],[2,2,2,1,2,3],[1,1,1,3,1,2]]},{q:"三年没成长的工作 vs 有挑战但同薪的新offer。",o:["果断跳槽","犹豫找老板谈","拒绝求稳","要求加薪","跟家人朋友商量","先了解新公司文化","列利弊清单","为自己争取成长"],s:[[2,0,1,0,3,2],[0,0,1,0,1,1],[0,0,0,0,0,0],[0,0,1,0,1,1],[1,0,0,2,0,1],[2,2,2,0,1,2],[1,2,3,0,1,2],[1,1,2,0,2,2]]},{q:"发现同事同工多30%薪酬。你的情绪？",o:["愤怒不公平","冷静分析能力差异","自我怀疑不够好","想找老板谈","不爽但不比较","为TA高兴为自己难过","先了解行业标准","觉得是公司管理问题"],s:[[0,0,0,0,2,0],[2,2,3,0,1,2],[0,1,0,0,0,1],[0,1,1,0,2,1],[0,0,1,0,0,1],[0,0,0,3,0,1],[2,3,3,0,1,3],[1,2,2,2,0,2]]},{q:"孔子苏格拉底佛陀在酒馆相遇。聊什么？",o:["人生意义和幸福","辩论哲学体系","沉默对坐","当代社会科技冲击","喝酒讲段子","聊现在年轻人","发现殊途同归","聊教育让世界变好"],s:[[2,1,1,0,1,1],[1,2,3,0,2,0],[1,3,0,0,0,2],[3,2,2,0,1,3],[3,1,0,1,1,0],[0,0,0,1,0,0],[2,3,3,2,1,3],[1,1,1,3,1,3]]},{q:"火星第一批移民应该是？",o:["科学家工程师","艺术家哲学家","罪犯劳工","志愿者","各国代表","先保护好地球","商业公司","机器人先建好"],s:[[1,1,2,0,1,3],[2,2,2,1,1,3],[0,0,0,0,1,0],[2,0,0,0,3,1],[1,0,1,2,0,2],[0,1,2,3,0,3],[0,1,1,0,1,1],[1,2,3,0,0,3]]},{q:"三代传家旧物被打碎。",o:["心痛是记忆","没关系物死人活","尝试修复","拍照处理碎片","做成新东西","难过但释怀","因为是家人的更难过","意识到平时不珍惜"],s:[[0,0,0,3,0,0],[1,0,1,0,1,1],[1,1,0,1,1,1],[0,0,0,0,0,0],[3,1,0,1,2,2],[1,0,0,0,1,0],[0,0,0,3,0,1],[1,1,1,3,0,2]]},{q:"高考取消改综合素质录取。你怎么看？",o:["支持高考太残酷","反对滋生腐败","谨慎乐观方向对","无所谓考过了","支持但需细节","反对穷人更没机会","折中大幅降权重","研究各国经验再定"],s:[[1,0,0,3,1,2],[1,1,3,1,1,3],[1,1,3,1,1,3],[0,0,0,0,0,0],[1,1,2,1,1,2],[1,1,1,3,1,2],[1,2,2,2,1,3],[2,3,3,1,1,3]]},{q:"出国旅游不会当地语言，饿了想吃饭。",o:["比划加微笑","掏出翻译APP","找华人帮忙","提前下载离线包","指菜单点","慌张但是冒险乐趣","找麦当劳","学两句当地话再出门"],s:[[2,0,0,0,2,0],[2,1,0,0,1,0],[1,1,0,0,1,0],[2,2,1,0,1,2],[2,0,0,0,2,0],[3,0,0,0,2,1],[0,0,0,0,0,0],[2,2,0,0,1,1]]},{q:"8岁孩子问人为什么会死。你回答？",o:["诚实解释生命循环","编温暖故事","反问为什么问","转移话题","说长大就懂","思考后给适龄解释","慌了不知道","正因为会死所以活着珍贵"],s:[[1,2,0,2,2,1],[3,0,0,3,0,1],[2,1,2,2,1,1],[0,0,0,0,0,0],[0,0,0,0,0,0],[1,2,2,3,1,2],[0,0,0,1,0,0],[2,2,0,2,1,3]]},{q:"AI预测你明年分手，应不应该告诉你？",o:["告诉或能改变","不告诉免自我实现","给伴侣参考","只主动问时答","AI不该做这种预测","委婉提醒","预测无意义人复杂","好奇研究算法"],s:[[1,0,1,0,2,1],[1,1,2,1,0,2],[0,0,1,2,1,1],[1,0,1,0,0,0],[1,1,3,0,0,2],[0,0,1,2,0,1],[1,1,2,1,0,0],[3,3,2,0,1,2]]},{q:"好友放弃稳定工作去创业，问你意见。",o:["全力支持","理性分析风险收益","劝再准备半年","觉得疯了不好直说","建议先兼职试","找有经验人咨询","羡慕TA勇气","'支持但别找我借钱'"],s:[[0,0,0,3,2,0],[1,2,3,1,1,2],[0,1,2,1,0,2],[0,0,0,1,0,0],[1,1,2,1,1,2],[2,2,2,2,1,3],[0,0,0,1,1,1],[0,0,1,2,2,0]]},{q:"日本排核污水入海，周边抗议。你觉得？",o:["联合施压要求停止","符合标准就可以","抵制日本产品","先看双方科学数据","关注不表态","要求独立机构检测","是政治问题","普通人无能"],s:[[1,1,1,2,2,2],[1,2,3,0,1,2],[0,0,0,0,1,0],[2,3,3,0,1,3],[1,1,0,0,0,1],[1,2,2,1,1,3],[1,1,2,0,1,1],[0,0,0,0,0,0]]},{q:"半夜无意识刷手机到凌晨两点。你决定？",o:["设屏幕限制","手机放另一房间","睡前纸质书","现代人通病不在意","下载戒手机APP","反思逃避什么","告诉自己明天改","删最上瘾APP"],s:[[1,0,1,0,2,2],[1,0,0,0,2,1],[1,1,0,0,1,1],[0,0,0,0,0,0],[1,1,0,0,1,1],[2,1,3,0,1,3],[0,0,0,0,0,0],[1,0,1,0,2,1]]},{q:"特斯拉人形机器人2万美元做家务。买吗？",o:["立刻下单未来","等成熟再买","不喜欢家里有机器","等国产平替","担心安全隐私","先看评测","自己也能做家务","研究原理不买"],s:[[3,1,0,0,2,2],[1,2,2,0,1,3],[0,0,1,0,0,0],[1,1,0,0,1,1],[1,1,2,0,1,2],[1,1,1,0,1,1],[0,0,0,0,0,0],[3,3,2,0,1,3]]},{q:"城市空气质量越来越差。你最有效做法？",o:["少开车多骑行公交","给政府写信倡议","换城市","社交媒体发声","买净化器护自己","研究污染方案","个人改变影响小产业转型","支持新能源"],s:[[1,0,0,2,1,2],[0,0,1,3,2,2],[0,0,0,0,1,1],[0,0,0,2,1,1],[0,0,0,0,0,0],[2,2,3,1,1,3],[0,1,2,1,0,2],[1,1,1,2,1,3]]},{q:"陌生人在微博被网暴了，你正好看到。",o:["留言支持哪怕一个赞","举报恶意评论","不说话但觉得过分","先分析双方看反转","不关我事划过","私信安慰TA","朋友圈讨论网暴","觉得可能活该"],s:[[0,0,0,3,2,0],[0,0,1,2,1,0],[0,0,0,2,0,0],[1,2,3,0,0,1],[0,0,0,0,0,0],[0,0,0,3,1,0],[1,0,1,2,1,1],[0,0,0,0,0,0]]},{q:"回到雍正年间做小县官。最想做什么？",o:["施行仁政减负担","兴办教育","写书记录时代","带现代科技","趁机发财","体验一段就回去","改革税制发展经济","观察古人的生活"],s:[[0,0,0,3,1,2],[1,1,0,3,1,3],[2,3,1,0,1,2],[3,2,0,0,2,1],[0,0,0,0,0,0],[3,0,0,0,1,0],[1,2,2,2,2,3],[2,3,1,0,1,2]]},{q:"GPT-5通过图灵测试，申请做你私助。",o:["欣然接受效率至上","接受但设边界","不接受","好奇先用着","担心自我意识","进步必然保持警惕","要求AI权利法案","兴奋深入对话了解"],s:[[3,1,0,0,2,1],[1,1,2,0,1,2],[0,0,1,0,0,1],[3,2,1,0,1,2],[1,1,2,0,1,2],[1,1,2,0,0,3],[1,1,2,2,1,3],[3,2,2,0,2,3]]},{q:"同事第三次抢你功。你怎么办？",o:["当面对质","会后私聊","下次抢先说","跟老板反映","算了大家有目共睹","设边界记录","合作名义公开说","留证据"],s:[[0,0,2,0,3,0],[0,0,1,2,1,1],[0,0,1,0,2,0],[0,0,0,0,1,0],[0,0,0,0,0,0],[1,0,2,0,1,2],[1,0,1,1,2,1],[0,0,2,0,1,1]]},{q:"孩子想玩一暑假游戏不做作业。",o:["同意童年该快乐","折中每天学2小时","坚决不同意","带出去玩路上教","自己决定承担后果","报有趣夏令营","让TA教我一起玩","反思为什么不想学"],s:[[1,0,0,3,1,1],[1,1,2,2,1,2],[0,0,0,0,0,0],[3,1,0,3,2,2],[1,0,1,0,2,3],[2,1,0,2,1,2],[3,1,0,3,2,1],[2,1,3,2,0,2]]},{q:"断网24小时，你恰好有提前下载的资料。",o:["读完一直想读的书","整理所有资料","约朋友喝咖啡","写日记或创作","睡觉难得机会","学不依赖网络技能","户外徒步露营","焦虑失联"],s:[[2,1,0,0,1,1],[1,0,0,0,0,1],[1,0,0,3,1,1],[3,1,1,0,2,2],[0,0,0,0,0,0],[2,1,0,0,2,2],[2,0,0,0,2,1],[0,0,0,0,0,0]]},{q:"100万闲钱不买房，优先？",o:["分散投资股基存","学新技能或学位","创业小项目","旅行一年看世界","定存保本","捐部分做慈善","成立工作室","咨询理财顾问"],s:[[1,1,1,0,1,1],[2,2,0,0,2,3],[2,1,1,0,3,2],[3,1,0,0,2,2],[0,0,0,0,0,0],[0,0,0,3,1,1],[2,1,0,0,2,2],[1,2,2,0,1,3]]},{q:"空间站建成国际开放，你最期待太空什么？",o:["科学实验微重力","太空旅游看地球","月球基地","太空种菜","拍太空电影","大众化太空","太空垃圾治理","太空医院"],s:[[3,2,0,0,1,2],[3,1,0,0,1,1],[2,1,1,0,2,3],[2,1,1,2,1,3],[3,0,0,0,2,1],[1,0,0,3,1,3],[1,1,2,2,0,3],[2,1,0,3,1,2]]},{q:"公司高管霸凌被内部以'无实质证据'结案。",o:["如目睹愿作证","匿名说出真相","公司都这样无力","联合同事发声","转发新闻关注","认真工作不参与","考虑辞职","写改善建议给高层"],s:[[0,0,2,0,3,0],[0,0,1,1,2,0],[0,0,0,0,0,0],[0,0,1,2,3,1],[0,0,0,2,1,1],[0,0,0,0,0,0],[0,0,0,0,1,0],[0,0,2,1,1,2]]},{q:"一个人真正的财富是什么？",o:["健康和家庭","知识和技能","时间不可再生","人际关系","金钱资产","经历回忆","影响力成就","内心平静自洽"],s:[[0,0,0,3,0,2],[2,3,1,0,0,3],[1,1,0,0,0,3],[1,0,0,3,0,1],[0,0,0,0,0,0],[3,1,0,1,1,1],[1,0,1,0,2,1],[1,1,2,0,0,3]]},{q:"完全不熟的聚会，都是TA的朋友。你去吗？",o:["去认识新朋友","陪朋友背景板也行","紧张但愿意试","社恐婉拒","到场后躲在角落","先问什么活动","带自己朋友一起","有趣主题就去"],s:[[3,0,0,1,2,0],[0,0,0,3,1,0],[1,0,0,0,1,0],[0,0,0,0,0,0],[0,0,0,0,0,0],[1,1,1,0,0,1],[1,0,0,1,1,0],[2,1,0,0,1,1]]},{q:"战乱中路过被炸的图书馆，满地散落书籍。",o:["捡几本完好的保护","翻开一本就地读","心痛文明损失","拍照告诉外界","帮忙整理","快速离开危险","找孤本珍本","沉默默哀"],s:[[1,0,0,2,2,1],[3,2,0,0,2,1],[0,0,0,3,0,3],[0,0,0,2,1,1],[1,0,0,2,1,1],[0,0,0,0,0,0],[2,3,0,0,2,2],[0,0,0,3,0,1]]},{q:"你所在行业因AI面临灭顶之灾。",o:["已在学AI新技能","转做AI替代不了的工作","创业AI重构","相信人价值AI是工具","看同行再决定","焦虑未想好","考公进体制","危言耸听"],s:[[2,1,1,0,2,3],[1,2,1,0,1,2],[3,2,2,0,3,3],[1,1,1,0,1,1],[1,1,0,0,0,1],[0,0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0]]},{q:"小行星50年后撞击地球。你现在做什么？",o:["支持太空防御","活在当下50年很长","学天文航天","写信给50年后的人","推动全球合作","列心愿完成","信科技能解决","多陪家人"],s:[[2,1,1,2,1,3],[2,0,0,0,1,1],[3,3,1,0,1,3],[1,1,0,3,0,3],[2,1,1,2,3,3],[3,0,0,0,2,2],[1,0,0,0,1,2],[0,0,0,3,0,1]]},{q:"如果世界只剩100个名额能移居火星，选择标准应该是什么？",o:["抽签人人平等","科学家和医生优先","年轻人优先","先到先得","各国按人口配额","人类文明多样性优先","按贡献积分制","先把地球修好再说"],s:[[0,0,0,2,1,1],[1,2,1,0,1,2],[1,0,0,0,1,1],[0,0,0,0,0,0],[1,0,1,2,1,2],[3,3,2,1,1,3],[2,2,3,0,2,3],[0,1,3,3,0,3]]}];
+var D=[["好奇心","Curiosity",
+  ["你对未知的渴望超过大多数人。新事物对你来说是邀请，不是威胁。请永远不要熄灭它。","You're driven by wonder — never let this fire die."],
+  ["你有中等程度的好奇心。试试每周读一本陌生领域的书，或者学一项完全没用但有趣的技能。","Open to new things but don't hunt them. One unfamiliar book per week could change everything."],
+  ["你的好奇心偏低。专注也是力量——但如果生活变得重复乏味，问自己：我上一次因为学到新东西而兴奋是什么时候？","Comfort zones feel safe but shrink over time. When did you last feel excited by learning something new?"]],
+ ["知识广度","Knowledge",
+  ["你的知识面宽广，跨领域思考是你的超能力。你看到的不是孤岛，而是群岛。","Your knowledge spans fields. You see archipelagos, not islands."],
+  ["知识广度中等。在熟悉领域深入，但跨出舒适区后储备不足。知识不是装饰品，是你做决策时的弹药库。","Decent in familiar areas but thin outside them. Knowledge is your decision-making ammunition."],
+  ["知识面偏窄。专才珍贵——但最好的决策者往往不是最聪明的人，而是知道最多的人。","Specialization is valuable — but the best decision-makers are the most broadly informed."]],
+ ["批判思维","Critical",
+  ["你有独立的判断体系，不轻易被主流声音裹挟。追问'为什么'是你的习惯——但过度怀疑也可能变成愤世嫉俗。","You think independently. But skepticism without empathy becomes cynicism."],
+  ["有一定独立思考，但有时会被主流观点左右。下一步：听到'大家都这么认为'时，主动找相反证据。","You question sometimes. Next: whenever you hear 'everyone thinks X,' seek contrary evidence."],
+  ["批判思维较弱。你倾向于接受现成答案。下次听到'当然如此'时，停下来问三个字：'真的吗？'这一问可能是你独立思考的开始。","You accept answers at face value. Ask 'is it really?' — that question alone could start your independent thinking."]],
+ ["同理心","Empathy",
+  ["你有罕见的共情能力，能深切感受他人。善良需要边界，共情需要保护。你可以理解所有人，但不必承担所有人的痛苦。","You feel others deeply. Empathy needs boundaries — understand everyone without carrying everyone's pain."],
+  ["共情正常——能理解但不卷入。试着在别人倾诉时多问'你当时什么感觉'而不是急着给建议。被理解比被帮助更重要。","Caring but not drowning. Ask 'how did that feel?' instead of jumping to solutions. Being understood > being helped."],
+  ["共情偏低。你用逻辑处理人际关系——有效但有时显得冷漠。试试：下次有人说烦恼时，别说'你应该'，就说'这确实很难'。","Low empathy. Logic is effective but can feel cold. Try saying 'that sounds hard' instead of 'you should...'."]],
+ ["勇气","Courage",
+  ["你是敢闯敢拼的类型。勇气不是不怕，是害怕之后依然行动。提醒：勇气不等于鲁莽，最勇敢的人也懂得保护自己和他人。","You charge toward challenges. Courage ≠ recklessness — the bravest know when to protect, not just attack."],
+  ["勇气中等——关键时刻能站出来，日常中倾向观望。有些机会只敲一次门。下次心动的瞬间，数到三就行动。","Conditionally brave. Some chances knock once. Next time your heart says 'go,' count to three and act."],
+  ["勇气偏低。生活不会因为你退让就对你温柔，它把最好的留给敢于伸手的人。从小事开始：下次会议有不同意见时，说出来。","Low courage. Life doesn't reward retreat. Start small: next meeting, if you disagree, say it aloud."]],
+ ["远见","Vision",
+  ["你善于宏观思考，不为眼前得失所困。远见需要落地——最好的战略家不是想得最远的人，而是能把远见拆成今日行动的人。","You think macro. But vision needs execution — break far-off goals into today's tasks."],
+  ["有长远规划能力但容易被当下打乱。把三年目标写下来，倒推这个月该做什么。远见不是天赋，是把模糊未来变成具体今天。","You plan ahead but get derailed. Write your 3-year goal, then work backward to this month's task."],
+  ["远见偏弱，更多活在当下。回忆一下：多少次'到时候再说'让你错过了更好的选择？从'三个月后我想达成什么'开始练。","You live in the now — a gift, but risky. How often has 'I'll deal with it later' cost you better choices?"]]];
+var L='zh',qList=[],cur=0,scores=[];
+var T={zh:{s:'🚀 开始答题',rs:'🔄 再来一次',rt:'🔮 你的人格画像',ts:'总分',mx:'满分',sum1:'以上评价不是审判——是镜子。',sum2:'今天的画像属于此刻的你。明天的你，可以是全新的版本。',ht:'MindMirror · 人格镜像',hs:'8题 · 8选项 · 6维画像 · 直指人心'},
+en:{s:'🚀 Start 8Q',rs:'🔄 Try Again',rt:'🔮 Your Portrait',ts:'Total',mx:'Max',sum1:'This is not judgment — it\'s a mirror.',sum2:'Today\'s portrait is today\'s you. Tomorrow is unwritten.',ht:'Soul Mirror · MindMirror',hs:'8Q · 8 Opts · 6D Portrait · Honest'}};
+var M={zh:{help:'MindMirror v1.1 说明\n\n1. 每次固定8道题，从42题题库随机\n2. 每题8个选项，没有正确答案\n3. 请选贴近真实想法——不要选"应该"选的\n4. 答完8题生成6维人格画像+深度分析\n5. 分析含尖锐评价、建议、批评或褒扬\n\n题目：人格·时事·科技·历史·经济·哲学·社会\n核心：直指人心。',
+  disc:'⚠️ 免责\n\n1. 人格探索游戏，非心理学诊断工具。\n2. AI分析仅供娱乐与自我反思参考。\n3. 开发者设计，不代表科学权威。\n4. 如引发不适请暂停寻求专业帮助。\n5. AS-IS无担保。\n\n© 永远的兰兰',
+  about:'MindMirror v1.1\n\n每日八问 · 直指人心\n桌面: Python 3 + tkinter, 11MB\nWeb: 单文件 HTML\n42题题库 × 8选项 × 6维深度分析\nv1.1: 雷达图/人格代号/一键分享/历史对比/导出/彩蛋\n\nGitHub: github.com/podcatcher962/MindMirror\n© 永远的兰兰'},
+en:{help:'MindMirror v1.1 Help\n\n1. 8 random questions from 42 pool\n2. 8 options each, no right answer\n3. Pick honest, not "correct"\n4. 6D portrait + deep analysis\n5. Sharp feedback, real criticism\n\nCore: Piercing honesty.',
+  disc:'Disclaimer\n\n1. Personality game, not diagnostic.\n2. For entertainment & reflection.\n3. Developer-designed.\n4. Seek professional help if distressed.\n5. AS-IS.\n\n© forever-chitanda',
+  about:'MindMirror v1.1 — Soul Mirror\n\nDeep 8Q personality quiz\nDesktop: Python 3, 11MB\nWeb: Single HTML\n42Q x 8 opts x 6D deep analysis\nv1.1: radar chart/persona names/share/history/export/eggs\n\nGitHub: github.com/podcatcher962/MindMirror\n© forever-chitanda'}};
+var L='zh',qList=[],cur=0,scores=[];
+var DIMN=['好奇心','知识广度','批判思维','同理心','勇气','远见'];
+var DIMN_EN=['Curiosity','Knowledge','Critical','Empathy','Courage','Vision'];
+var PKEY=['curiosity','knowledge','critical','empathy','courage','vision'];
+var PZ={curiosity:{zh:'探界者',en:'Explorer',zhd:'好奇心像猫——别人的秘密和宇宙的尽头，你都想知道。',end:'Curiosity like a cat: you want everyone\'s secrets and the edge of the universe.'},
+knowledge:{zh:'活字典',en:'Encyclopedia',zhd:'别人是行走的U盘，你是行走的图书馆，还带索引。',end:'Others are USB sticks; you are a walking library, indexed.'},
+critical:{zh:'清醒者',en:'Skeptic',zhd:'全场的滤镜都碎了，只有你还举着放大镜在看像素。',end:'Everyone\'s filters broke; you\'re still zooming in on pixels.'},
+empathy:{zh:'共情者',en:'Empath',zhd:'你能感受到别人的情绪，甚至能感受到别人感受到你感受到了。',end:'You feel others\' emotions — even theirs about yours.'},
+courage:{zh:'行动派',en:'Doer',zhd:'别人还在列利弊清单，你已经办完事回来喝咖啡了。',end:'Others draft pros and cons; you\'re back with coffee.'},
+vision:{zh:'谋略家',en:'Visionary',zhd:'别人看三步，你看三十步——就是偶尔忘了脚下有个台阶。',end:'Others see 3 steps; you see 30 — occasionally missing the step underfoot.'}};
+var HIST_KEY='mm_history',PROG_KEY='mm_progress';
+
+function totalS(){return scores.reduce(function(a,b){return a+b},0)}
+function pctS(){return Math.round(totalS()/144*100)}
+
+function persona(){
+  var order=[0,1,2,3,4,5].sort(function(a,b){return scores[b]-scores[a]});
+  var top=order[0],sec=order[1];
+  var p1=PZ[PKEY[top]],p2=PZ[PKEY[sec]];
+  var name=(L=='zh'?p1.zh:p1.en)+(top!=sec?(' · '+(L=='zh'?p2.zh:p2.en)):'');
+  var desc=(L=='zh'?p1.zhd:p1.end);
+  var t=totalS(),egg=null;
+  if(t>=110)egg={n:L=='zh'?'✦ 觉醒者':'✦ Awakened',d:L=='zh'?'你几乎在每个维度都站在人群之上。恭喜——这不是天赋，是长期自我雕刻的结果。但别太得意，镜子今天心情好。':'You stand above the crowd in nearly every dimension. That\'s self-carving, not luck — but don\'t get cocky, the mirror is in a good mood today.'};
+  else if(t<=40)egg={n:L=='zh'?'🛋 松弛大师':'🛋 Chill Master',d:L=='zh'?'你成功避开了所有"上进"选项。松弛感是奢侈品，但如果这是常态，明天从一件小事开始认真。':'You dodged every ambitious option. Chill is a luxury — but if it\'s your norm, start one small serious thing tomorrow.'};
+  for(var i=0;i<6&&!egg;i++)if(scores[i]>=24)egg={n:L=='zh'?'✦ 极致 · '+DIMN[i]:'✦ Extreme · '+DIMN_EN[i],d:L=='zh'?('【'+DIMN[i]+'】维度你拿到了满分。是真实的你，还是有一题选得太用力？无论如何，这份极致值得被看见。'):('You scored full marks in '+DIMN_EN[i]+'. Genuine, or one answer too aggressive? Either way, this extremity deserves to be seen.')};
+  return {name:name,desc:desc,egg:egg,top:top,sec:sec};
+}
+
+function radarSVG(){
+  var cx=90,cy=90,R=60,W=180,H=180,ang=Math.PI/2,s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  for(var lv=1;lv<=4;lv++){var rr=R*lv/4,p='';for(var i=0;i<6;i++){var a=ang+i*Math.PI/3;p+=(i?' ':'')+(cx+rr*Math.cos(a)).toFixed(1)+','+(cy-rr*Math.sin(a)).toFixed(1)}s+='<polygon points="'+p+'" fill="none" stroke="#404070" stroke-width="1"/>'}
+  for(var i=0;i<6;i++){var a=ang+i*Math.PI/3;s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a)).toFixed(1)+'" y2="'+(cy-R*Math.sin(a)).toFixed(1)+'" stroke="#404070" stroke-width="1"/>'}
+  var dp='';for(var i=0;i<6;i++){var v=Math.round(scores[i]/24*R),a=ang+i*Math.PI/3;dp+=(i?' ':'')+(cx+v*Math.cos(a)).toFixed(1)+','+(cy-v*Math.sin(a)).toFixed(1)}
+  s+='<polygon points="'+dp+'" fill="rgba(124,77,255,0.32)" stroke="#7C4DFF" stroke-width="2"/>';
+  var nm=L=='zh'?DIMN:DIMN_EN;
+  for(var i=0;i<6;i++){var a=ang+i*Math.PI/3,lx=cx+(R+20)*Math.cos(a),ly=cy-(R+20)*Math.sin(a);s+='<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" font-size="9" fill="#8888AA" text-anchor="middle" dominant-baseline="middle">'+nm[i]+'</text>'}
+  return s+'</svg>';
+}
+
+function saveProg(){try{localStorage.setItem(PROG_KEY,JSON.stringify({q:qList.map(function(x){return Q.indexOf(x)}),cur:cur,s:scores}))}catch(e){}}
+function clearProg(){try{localStorage.removeItem(PROG_KEY)}catch(e){}}
+function restoreProg(){
+  try{var d=JSON.parse(localStorage.getItem(PROG_KEY));
+    if(d&&d.q&&d.q.length==8&&d.cur>0&&d.cur<8&&d.s&&d.s.length==6){qList=d.q.map(function(i){return Q[i]});cur=d.cur;scores=d.s;return true}
+  }catch(e){}
+  return false;
+}
+
+function start(){qList=Q.slice().sort(function(){return Math.random()-0.5}).slice(0,8);cur=0;scores=[0,0,0,0,0,0];clearProg();document.getElementById('homeView').style.display='none';document.getElementById('resultView').style.display='none';document.getElementById('quizView').style.display='block';showQ()}
+function showQ(){if(cur>=8){showR();return}var q=qList[cur];document.getElementById('pg').textContent=(L=='zh'?'第 '+(cur+1)+' / 8 题':'Q '+(cur+1)+' / 8');document.getElementById('qt').textContent=q.q;var h='';for(var i=0;i<8;i++)h+='<button class="opt" onclick="sel('+i+')">'+String.fromCharCode(65+i)+'. '+q.o[i]+'</button>';document.getElementById('ol').innerHTML=h}
+function sel(idx){var q=qList[cur],ss=q.s[idx];for(var i=0;i<6;i++)scores[i]+=ss[i];var bs=document.querySelectorAll('.opt');for(var i=0;i<bs.length;i++)bs[i].classList.remove('sel');bs[idx].classList.add('sel');cur++;saveProg();setTimeout(showQ,450)}
+
+function shareText(){
+  var nm=L=='zh'?DIMN:DIMN_EN,line=nm.map(function(x,i){return x+' '+Math.round(scores[i]/24*100)+'%'}).join('  ');
+  return (L=='zh'?'🔮 MindMirror · 人格镜像\n我测出了【':'🔮 MindMirror · Soul Mirror\nI got 【')+persona().name+(L=='zh'?'】\n总分 ':'】\nTotal ')+totalS()+'/144（'+pctS()+'%）\n'+line+'\n'+(L=='zh'?'测测你是哪种人格 → ':'Find your type → ')+'github.com/podcatcher962/MindMirror';
+}
+function copyShare(){
+  var ok=(L=='zh'?'✅ 分享文案已复制':'✅ Copied!');
+  var txt=shareText();
+  function fb(){
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);toast(ok);
+  }
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){toast(ok)})['catch'](fb);
+    }else fb();
+  }catch(e){fb();}
+}
+function toast(msg){var t=document.createElement('div');t.textContent=msg;t.style.cssText='position:fixed;left:50%;top:16%;transform:translateX(-50%);background:#4A148C;color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.4)';document.body.appendChild(t);setTimeout(function(){t.remove()},1800)}
+
+function exportTxt(){
+  var p=persona(),nm=L=='zh'?DIMN:DIMN_EN;
+  var out=(L=='zh'?'MindMirror 人格镜像 · 报告\n':'MindMirror Soul Mirror · Report\n')+
+    (L=='zh'?'人格：':'Type: ')+p.name+(p.egg?(' ('+p.egg.n+')'):'')+'\n'+
+    (L=='zh'?'总分：':'Total: ')+totalS()+'/144（'+pctS()+'%）\n'+
+    '================================\n';
+  for(var i=0;i<6;i++){var raw=scores[i],np=Math.round(raw/24*100),color=np>=70?'强':np>=40?'中':'弱',desc=np>=70?D[i][2][0]:np>=40?D[i][3][0]:D[i][4][0];out+=nm[i]+' '+raw+'/24 ('+np+'%) ['+color+']\n'+desc+'\n\n'}
+  out+='\n—— '+ (L=='zh'?'今天的画像属于此刻的你。':'Today\'s portrait is today\'s you.')+' ——\n'+(L=='zh'?'测测你：':'Take it: ')+'github.com/podcatcher962/MindMirror';
+  var blob=new Blob([out],{type:'text/plain;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='MindMirror_report.txt';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},200);
+}
+function printR(){window.print()}
+
+function saveHist(){
+  try{var h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');h.unshift({t:new Date().toISOString().slice(0,16),n:persona().name,total:totalS(),pct:pctS(),s:scores.slice()});if(h.length>10)h.length=10;localStorage.setItem(HIST_KEY,JSON.stringify(h))}catch(e){}
+}
+function histHTML(){
+  var h=[];try{h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]')}catch(e){}
+  if(h.length<2)return '';
+  var prev=h[1],nm=L=='zh'?DIMN:DIMN_EN,txt=(L=='zh'?'📜 上次的你：':'📜 Last time: ')+prev.n+'　'+prev.total+'/144 ('+prev.pct+'%)\n';
+  for(var i=0;i<6;i++){var dv=Math.round(scores[i]/24*100)-Math.round(prev.s[i]/24*100);
+    if(Math.abs(dv)>=10)txt+='· '+nm[i]+' <span class="hv">'+(dv>0?'▲ +':'▼ ')+dv+'%</span>\n'}
+  if(txt.indexOf('·')<0)txt+=(L=='zh'?'· 六维变化都不大——你是个稳定的人。':'· No dimension moved much — you are steady.');
+  return '<b>'+(L=='zh'?'与上次对比':'vs last time')+'</b>\n'+txt;
+}
+
+function showR(){
+  document.getElementById('quizView').style.display='none';document.getElementById('resultView').style.display='block';
+  var p=persona(),t=totalS(),pct=pctS();
+  document.getElementById('rt').textContent=T[L].rt;
+  var pc='<div class="pname">'+p.name+'</div><div class="pdesc">'+p.desc+'</div>';
+  if(p.egg)pc+='<div class="pegg">'+p.egg.n+'</div><div class="peggd">'+p.egg.d+'</div>';
+  document.getElementById('pcard').innerHTML=pc;
+  document.getElementById('tsl').textContent=T[L].ts;
+  document.getElementById('tsp').textContent=t+' / 144 ('+pct+'%)';
+  var tc=pct>=70?'#00E676':pct>=40?'#7C4DFF':'#FF5252';
+  document.getElementById('tbf').style.width=pct+'%';document.getElementById('tbf').style.background=tc;
+  document.getElementById('radarBox').innerHTML=radarSVG();
+  var MAXD=24,h='';D.forEach(function(d,i){var raw=scores[i],np=Math.round(raw/MAXD*100),color=np>=70?'#00E676':np>=40?'#7C4DFF':'#FF5252',desc=np>=70?d[2][0]:np>=40?d[3][0]:d[4][0];
+    h+='<div class="dim"><div class="dn">'+(L=='zh'?d[0]:d[1])+' <span class="ds" style="color:'+color+'">'+raw+'/'+MAXD+' ('+np+'%)</span></div><div class="db"><div class="dbf" style="width:'+np+'%;background:'+color+'"></div></div><div class="dd">'+desc+'</div></div>'});
+  h+='<div class="summ">'+T[L].sum1+'<br>'+T[L].sum2+'</div>';
+  document.getElementById('rc').innerHTML=h;
+  document.getElementById('hist').innerHTML=histHTML();
+  document.getElementById('rBtn').textContent=T[L].rs;
+  saveHist();clearProg();
+}
+function restart(){scores=[0,0,0,0,0,0];cur=0;document.getElementById('resultView').style.display='none';document.getElementById('quizView').style.display='none';document.getElementById('homeView').style.display='block';resumeBox()}
+function resumeBox(){
+  var el=document.getElementById('resumeBox');
+  if(restoreProg()){el.innerHTML='<a href="#" onclick="resume();return false" style="color:#7C4DFF">▶ '+(L=='zh'?'继续上次答题（第 '+(cur+1)+' / 8 题）':'Resume last quiz (Q '+(cur+1)+' / 8)')+'</a>'}
+  else el.innerHTML='';
+}
+function resume(){document.getElementById('homeView').style.display='none';document.getElementById('resultView').style.display='none';document.getElementById('quizView').style.display='block';showQ()}
+function toggleLang(){
+  L=L=='zh'?'en':'zh';
+  document.getElementById('langBtn').textContent=L=='zh'?'中/EN':'EN/中';
+  document.getElementById('ht').textContent=T[L].ht;document.getElementById('hs').textContent=T[L].hs;
+  document.getElementById('sBtn').textContent=T[L].s;document.getElementById('rBtn').textContent=T[L].rs;
+  document.getElementById('lkH').textContent=L=='zh'?'📖 说明':'📖 Help';
+  document.getElementById('lkD').textContent=L=='zh'?'⚠ 免责':'⚠ Disclaimer';
+  document.getElementById('lkA').textContent=L=='zh'?'ℹ 关于':'ℹ About';
+  document.getElementById('bShare').textContent=L=='zh'?'📋 复制分享':'📋 Share';
+  document.getElementById('bExp').textContent=L=='zh'?'💾 导出报告':'💾 Export';
+  document.getElementById('bPrint').textContent=L=='zh'?'🖨 存 PDF':'🖨 PDF';
+  resumeBox();
+}
+function showM(k){var t=k=='help'?'📖 MindMirror':k=='disc'?'⚠️ Disclaimer':'ℹ About';document.getElementById('mT').textContent=t;document.getElementById('mB').textContent=M[L][k];document.getElementById('mo').style.display='flex';document.getElementById('mo').onclick=function(e){if(e.target===this)this.style.display='none'}}
+resumeBox();
+</script>
+</body>
+</html>
