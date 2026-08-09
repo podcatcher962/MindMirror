@@ -17,7 +17,7 @@ MindMirror 是一款人格探索问答游戏：每次从 42 题题库随机抽�
 | 版本 | 适用平台 | 文件 |
 |------|------|------|
 | 💻 **桌面版** | Windows (.exe) | MindMirror.exe (11MB) |
-| 🌐 **Web 版** | 浏览器通用 | deepask.html (单文件) |
+| 🌐 **Web 版** | 浏览器通用 | mindmirror.html (单文件) |
 
 ### 功能
 
@@ -60,7 +60,7 @@ MindMirror is a personality exploration quiz. Each round draws 8 random question
 | Edition | Platforms | File |
 |------|------|------|
 | 💻 **Desktop** | Windows (.exe) | MindMirror.exe (11MB) |
-| 🌐 **Web** | Any browser | deepask.html |
+| 🌐 **Web** | Any browser | mindmirror.html |
 
 ### Features
 
