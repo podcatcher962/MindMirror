@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """MindMirror — 人格镜像问答 / Soul Mirror Personality Quiz"""
 import tkinter as tk
-from tkinter import ttk, messagebox
-import random
+from tkinter import ttk, messagebox, filedialog
+import random, os, json, datetime
 
 # ============================================================
 # 六大维度 & 三级评价 (excellent/good/weak)
@@ -51,6 +51,61 @@ DIMS = [
      "low":("你的远见偏弱。你更多活在当下，对长远规划缺乏兴趣或能力。活在当下是一种天赋——但完全不顾未来是一种风险。不信你回忆一下：有多少次你因为'到时候再说'而错过了更好的选择？不需要想十年后的事，先从'三个月后我想达成什么'开始练。",
             "You live in the now — a gift, but a risk if taken too far. Recall: how often has 'I'll deal with it later' cost you better choices? Start small: ask yourself what you want to achieve in 3 months.")},
 ]
+
+# ============================================================
+# 人格代号 (按最高维度命名, 副代号=次高维度)
+# ============================================================
+PZ = {
+ "curiosity": ("探界者","Explorer","好奇心像猫——别人的秘密和宇宙的尽头，你都想知道。","Curiosity like a cat: you want everyone's secrets and the edge of the universe."),
+ "knowledge":  ("活字典","Encyclopedia","别人是行走的U盘，你是行走的图书馆，还带索引。","Others are USB sticks; you are a walking library, indexed."),
+ "critical":   ("清醒者","Skeptic","全场的滤镜都碎了，只有你还举着放大镜在看像素。","Everyone's filters broke; you're still zooming in on pixels."),
+ "empathy":    ("共情者","Empath","你能感受到别人的情绪，甚至能感受到别人感受到你感受到了。","You feel others' emotions — even theirs about yours."),
+ "courage":    ("行动派","Doer","别人还在列利弊清单，你已经办完事回来喝咖啡了。","Others draft pros and cons; you're back with coffee."),
+ "vision":     ("谋略家","Visionary","别人看三步，你看三十步——就是偶尔忘了脚下有个台阶。","Others see 3 steps; you see 30 — occasionally missing the step underfoot."),
+}
+PKEY = ["curiosity","knowledge","critical","empathy","courage","vision"]
+
+def persona_info(scores, lang):
+    order = sorted(range(6), key=lambda i: -scores[i])
+    top, sec = order[0], order[1]
+    p1, p2 = PZ[PKEY[top]], PZ[PKEY[sec]]
+    name = (p1[0] if lang == "zh" else p1[1]) + ("" if top == sec else " · " + (p2[0] if lang == "zh" else p2[1]))
+    desc = p1[2] if lang == "zh" else p1[3]
+    egg = None
+    total = sum(scores)
+    if total >= 110:
+        egg = ("✦ 觉醒者","✦ Awakened",
+               "你几乎在每个维度都站在人群之上。恭喜——这不是天赋，是长期自我雕刻的结果。但别太得意，镜子今天心情好。",
+               "You stand above the crowd in nearly every dimension. That's self-carving, not luck — but don't get cocky, the mirror is in a good mood today.")
+    elif total <= 40:
+        egg = ("🛋 松弛大师","🛋 Chill Master",
+               "你成功避开了所有\"上进\"选项。松弛感是奢侈品，但如果这是常态，明天从一件小事开始认真。",
+               "You dodged every ambitious option. Chill is a luxury — but if it's your norm, start one small serious thing tomorrow.")
+    for i in range(6):
+        if egg: break
+        if scores[i] >= 24:
+            egg = ("✦ 极致 · " + DIMS[i]["zh"], "✦ Extreme · " + DIMS[i]["en"],
+                   "【" + DIMS[i]["zh"] + "】维度你拿到了满分。是真实的你，还是有一题选得太用力？无论如何，这份极致值得被看见。",
+                   "You scored full marks in " + DIMS[i]["en"] + ". Genuine, or one answer too aggressive? Either way, this extremity deserves to be seen.")
+    return {"name": name, "desc": desc, "egg": egg, "top": top, "sec": sec, "total": total}
+
+def hist_path():
+    d = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "MindMirror")
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, "history.json")
+
+def load_hist():
+    try:
+        with open(hist_path(), encoding="utf-8") as f: return json.load(f)
+    except Exception: return []
+
+def save_hist(entry):
+    h = load_hist()
+    h.insert(0, entry)
+    h = h[:10]
+    try:
+        with open(hist_path(), "w", encoding="utf-8") as f: json.dump(h, f, ensure_ascii=False)
+    except Exception: pass
 
 # ============================================================
 # 题库: 42题 × 8选项, 每一题都设计为过滤"社交期望回答"
@@ -193,6 +248,10 @@ TR = {
         "result_title": "🔮 你的人格画像",
         "total_score": "总分",
         "max_score": "满分",
+        "share": "📋 复制分享文案",
+        "export": "💾 导出报告",
+        "hist_title": "📜 与上次对比",
+        "no_hist": "六维变化都不大——你是个稳定的人。",
         "dim_names": ["好奇心","知识广度","批判思维","同理心","勇气","远见"],
         "summary_line1": "以上评价不是审判——是镜子。",
         "summary_line2": "今天的画像属于此刻的你。明天的你，可以是全新的版本。",
@@ -211,10 +270,11 @@ TR = {
             "4. 若分析引发不适，建议暂停寻求专业心理咨询。\n"
             "5. 本软件按原样(AS-IS)提供，不提供任何担保。\n\n"
             "© 永远的兰兰"),
-        "about": ("MindMirror v1.0 — 人格镜像\n\n直指人心的人格探索问答\n"
+        "about": ("MindMirror v1.1 — 人格镜像\n\n直指人心的人格探索问答\n"
             "Python 3 + tkinter · 桌面11MB · Web单文件\n"
             "42题题库 × 8选项 × 6维深度分析\n"
-            "涵盖：人格/时事/科技/历史/经济/哲学\n\n"
+            "v1.1 新增: 六维雷达图 / 人格代号 / 一键分享\n"
+            "历史对比 / 导出报告 / 隐藏彩蛋\n\n"
             "GitHub: github.com/podcatcher962/MindMirror\n"
             "© 永远的兰兰"),
     },
@@ -226,6 +286,10 @@ TR = {
         "result_title": "🔮 Your Portrait",
         "total_score": "Total",
         "max_score": "Max",
+        "share": "📋 Copy Share",
+        "export": "💾 Export Report",
+        "hist_title": "📜 vs last time",
+        "no_hist": "No dimension moved much — you are steady.",
         "dim_names": ["Curiosity","Knowledge","Critical","Empathy","Courage","Vision"],
         "summary_line1": "This isn't judgment — it's a mirror.",
         "summary_line2": "Today's portrait is today's you. Tomorrow is unwritten.",
@@ -243,9 +307,11 @@ TR = {
             "4. Seek professional help if distressed.\n"
             "5. AS-IS without warranty.\n\n"
             "© forever-chitanda"),
-        "about": ("MindMirror v1.0 — Soul Mirror\n\nDeep 8-question personality quiz\n"
+        "about": ("MindMirror v1.1 — Soul Mirror\n\nDeep 8-question personality quiz\n"
             "Python 3 + tkinter · Desktop 11MB · Web single-file\n"
-            "42 Q × 8 opts × 6D deep analysis\n\n"
+            "42 Q × 8 opts × 6D deep analysis\n"
+            "v1.1: Radar chart / persona names / 1-click share\n"
+            "history compare / export report / hidden easter eggs\n\n"
             "GitHub: github.com/podcatcher962/MindMirror\n"
             "© forever-chitanda"),
     },
@@ -351,6 +417,90 @@ class MindMirror:
         for i, btn in enumerate(self.opt_btns): btn.config(bg="#4A148C" if i==idx else "#303055")
         self.cur += 1; self.root.after(500, self._show_q)
 
+    def _persona(self):
+        return persona_info(self.scores, self.lang)
+
+    def _share_text(self):
+        p = self._persona()
+        dim_names = self._t("dim_names")
+        line = "  ".join(f"{dim_names[i]} {round(self.scores[i]/24*100)}%" for i in range(6))
+        t = p["total"]
+        return (("🔮 MindMirror · 人格镜像\n我测出了【" if self.lang == "zh" else "🔮 MindMirror · Soul Mirror\nI got 【")
+                + p["name"] + ("】\n总分 " if self.lang == "zh" else "】\nTotal ") + f"{t}/144（{round(t/144*100)}%）\n"
+                + line + "\n" + ("测测你是哪种人格 → " if self.lang == "zh" else "Find your type → ")
+                + "github.com/podcatcher962/MindMirror")
+
+    def _copy_share(self):
+        txt = self._share_text()
+        self.root.clipboard_clear()
+        self.root.clipboard_append(txt)
+        messagebox.showinfo("MindMirror", "✅ " + ("分享文案已复制" if self.lang == "zh" else "Share text copied!"))
+
+    def _export_report(self):
+        p = self._persona()
+        dim_names = self._t("dim_names")
+        MAXD = 24
+        out = ("MindMirror 人格镜像 · 报告\n" if self.lang == "zh" else "MindMirror Soul Mirror · Report\n")
+        out += ("人格：" if self.lang == "zh" else "Type: ") + p["name"] + (f" ({p['egg'][0]})" if p["egg"] else "") + "\n"
+        out += f"{self._t('total_score')}: {p['total']}/144（{round(p['total']/144*100)}%）\n" + "=" * 32 + "\n"
+        for i in range(6):
+            raw = self.scores[i]; norm = round(raw/MAXD*100)
+            lv = "强" if norm >= 70 else "中" if norm >= 40 else "弱"
+            desc = (DIMS[i]["high"][0] if norm >= 70 else DIMS[i]["mid"][0] if norm >= 40 else DIMS[i]["low"][0]) if self.lang == "zh" \
+                else (DIMS[i]["high"][1] if norm >= 70 else DIMS[i]["mid"][1] if norm >= 40 else DIMS[i]["low"][1])
+            out += f"{dim_names[i]} {raw}/{MAXD} ({norm}%) [{lv}]\n{desc}\n\n"
+        out += "\n—— " + (self._t("summary_line2")) + " ——\n" + ("测测你：" if self.lang == "zh" else "Take it: ") + "github.com/podcatcher962/MindMirror"
+        path = filedialog.asksaveasfilename(defaultextension=".txt", initialfile="MindMirror_report.txt",
+            filetypes=[("Text", "*.txt")], title="Export Report")
+        if not path: return
+        try:
+            with open(path, "w", encoding="utf-8") as f: f.write(out)
+            messagebox.showinfo("MindMirror", "✅ " + ("报告已导出" if self.lang == "zh" else "Report exported!"))
+        except Exception as e:
+            messagebox.showerror("MindMirror", str(e))
+
+    def _hist_text(self):
+        h = load_hist()
+        if len(h) < 2: return None
+        prev = h[1]
+        dim_names = self._t("dim_names")
+        lines = [f"{self._t('hist_title')}", f"{'📜 上次的你：' if self.lang=='zh' else '📜 Last time: '}{prev['n']}　{prev['total']}/144 ({prev['pct']}%)"]
+        changed = False
+        for i in range(6):
+            dv = round(self.scores[i]/24*100) - round(prev["s"][i]/24*100)
+            if abs(dv) >= 10:
+                changed = True
+                arrow = "▲ +" if dv > 0 else "▼ "
+                lines.append(f"· {dim_names[i]} {arrow}{dv}%")
+        if not changed:
+            lines.append("· " + self._t("no_hist"))
+        return "\n".join(lines)
+
+    def _radar(self, parent):
+        cv = tk.Canvas(parent, width=210, height=210, bg="#1A1A2E", highlightthickness=0)
+        cx, cy, R = 105, 105, 62
+        import math
+        ang = math.pi / 2
+        for lv in range(1, 5):
+            rr = R * lv / 4
+            pts = [(cx + rr*math.cos(ang + i*math.pi/3), cy - rr*math.sin(ang + i*math.pi/3)) for i in range(6)]
+            cv.create_polygon(pts, outline="#404070", fill="")
+        for i in range(6):
+            a = ang + i*math.pi/3
+            cv.create_line(cx, cy, cx + R*math.cos(a), cy - R*math.sin(a), fill="#404070")
+        pts = []
+        for i in range(6):
+            v = self.scores[i] / 24 * R
+            a = ang + i*math.pi/3
+            pts.append((cx + v*math.cos(a), cy - v*math.sin(a)))
+        cv.create_polygon(pts, outline=self.accent, fill="#7C4DFF", stipple="gray50")
+        dim_names = self._t("dim_names")
+        for i in range(6):
+            a = ang + i*math.pi/3
+            lx, ly = cx + (R+22)*math.cos(a), cy - (R+22)*math.sin(a)
+            cv.create_text(lx, ly, text=dim_names[i], fill="#8888AA", font=('Microsoft YaHei UI', 8))
+        return cv
+
     def _show_result(self):
         self.quiz.pack_forget(); self.result.pack(fill=tk.BOTH, expand=True)
         for w in self.result.winfo_children():
@@ -366,21 +516,40 @@ class MindMirror:
         cv.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=8)
         sv.pack(side=tk.RIGHT, fill=tk.Y)
 
+        # 人格卡片
+        p = self._persona()
+        pf = tk.Frame(sf, bg="#303055")
+        pf.pack(fill=tk.X, pady=(0,12), padx=8)
+        tk.Label(pf, text=p["name"], font=('Microsoft YaHei UI', 16, 'bold'), bg="#303055", fg=self.accent
+            ).pack(pady=(10,2))
+        tk.Label(pf, text=p["desc"], font=('Microsoft YaHei UI', 9), bg="#303055", fg="#8888AA",
+            wraplength=500, justify=tk.CENTER).pack(padx=12, pady=(0,4))
+        if p["egg"]:
+            tk.Label(pf, text=p["egg"][0] if self.lang == "zh" else p["egg"][1], font=('Microsoft YaHei UI', 11, 'bold'),
+                bg="#303055", fg="#FFD54F").pack(pady=(6,0))
+            tk.Label(pf, text=p["egg"][2] if self.lang == "zh" else p["egg"][3], font=('Microsoft YaHei UI', 8),
+                bg="#303055", fg="#8888AA", wraplength=500, justify=tk.CENTER).pack(padx=12, pady=(0,10))
+
         # Total score
-        total = sum(self.scores)
+        total = p["total"]
         MAX_SCORE = 144  # 8 Q × 6 D × 3 pts
         tf = tk.Frame(sf, bg="#303055")
-        tf.pack(fill=tk.X, pady=(0,14), padx=8)
+        tf.pack(fill=tk.X, pady=(0,10), padx=8)
         tk.Label(tf, text=f"{self._t('total_score')}: {total} / {MAX_SCORE}", font=('Microsoft YaHei UI', 13, 'bold'),
             bg="#303055", fg="#FFF").pack(side=tk.LEFT, padx=16, pady=8)
         pct = total / MAX_SCORE * 100
         tk.Label(tf, text=f"{pct:.0f}%", font=('Consolas', 13, 'bold'), bg="#303055", fg=self.accent
             ).pack(side=tk.RIGHT, padx=16, pady=8)
         tbar = tk.Frame(sf, bg="#404070", height=10)
-        tbar.pack(fill=tk.X, padx=8, pady=(0,12))
+        tbar.pack(fill=tk.X, padx=8, pady=(0,6))
         tbar.pack_propagate(False)
         tfill = tk.Frame(tbar, bg="#00E676" if pct >= 70 else self.accent if pct >= 40 else "#FF5252", height=10)
         tfill.place(relwidth=pct/100, relheight=1)
+
+        # 雷达图
+        rf = tk.Frame(sf, bg="#1A1A2E")
+        rf.pack(fill=tk.X, padx=8, pady=(0,8))
+        self._radar(rf).pack(pady=6)
 
         dim_names = self._t("dim_names")
         for i in range(6):
@@ -413,15 +582,40 @@ class MindMirror:
                 wraplength=540, justify=tk.LEFT)
             desc_lbl.pack(anchor='w', padx=(12,0))
 
+        # 历史对比
+        ht = self._hist_text()
+        if ht:
+            hf = tk.Frame(sf, bg="#1A1A2E")
+            hf.pack(fill=tk.X, padx=8, pady=(4,10))
+            tk.Label(hf, text=ht, font=('Microsoft YaHei UI', 9), bg="#1A1A2E", fg="#8888AA",
+                justify=tk.LEFT, anchor='w').pack(anchor='w', padx=12, pady=8)
+
         tk.Label(sf, text="", font=('Microsoft YaHei UI', 1), bg=self.card).pack()
         tk.Label(sf, text=self._t("summary_line1"), font=('Microsoft YaHei UI', 10, 'bold'),
             bg=self.card, fg="#AAAACC", wraplength=520, justify=tk.CENTER).pack(pady=(10,2))
         tk.Label(sf, text=self._t("summary_line2"), font=('Microsoft YaHei UI', 10),
             bg=self.card, fg="#8888AA", wraplength=520, justify=tk.CENTER).pack(pady=(0,8))
 
+        # 分享/导出按钮行
+        br = tk.Frame(sf, bg=self.card)
+        br.pack(fill=tk.X, padx=8, pady=(4,8))
+        tk.Button(br, text=self._t("share"), font=('Microsoft YaHei UI', 10, 'bold'),
+            bg="#303055", fg="#E0E0E0", relief=tk.FLAT, cursor="hand2", command=self._copy_share, padx=8, pady=7
+            ).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0,4))
+        tk.Button(br, text=self._t("export"), font=('Microsoft YaHei UI', 10, 'bold'),
+            bg="#303055", fg="#E0E0E0", relief=tk.FLAT, cursor="hand2", command=self._export_report, padx=8, pady=7
+            ).pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(4,0))
+
         tk.Button(sf, text=self._t("restart"), font=('Microsoft YaHei UI', 11, 'bold'),
             bg=self.accent, fg="white", relief=tk.FLAT, cursor="hand2", command=self._restart, padx=24, pady=8
             ).pack(pady=(6,16))
+
+        # 保存历史
+        try:
+            save_hist({"t": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "n": p["name"],
+                       "total": total, "pct": round(pct), "s": self.scores[:]})
+        except Exception:
+            pass
 
     def _restart(self):
         self.result.pack_forget(); self.quiz.pack_forget(); self.home.pack(fill=tk.BOTH, expand=True)
