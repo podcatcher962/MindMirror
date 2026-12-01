@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>MindMirror · 人格镜像</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237C4DFF'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+<meta name="description" content="八道题，六个维度，一张人格画像。不测 MBTI，只照此刻的你——好奇心、知识广度、批判思维、同理心、勇气、远见。答完可存成一张竖版人格卡。">
+<meta name="theme-color" content="#1A1A2E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MindMirror · 人格镜像">
+<meta property="og:description" content="八道题，六个维度，一张人格画像。答完可存成一张竖版人格卡。">
+<meta property="og:url" content="https://podcatcher962.github.io/MindMirror/">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#1A1A2E;--card:#252540;--accent:#7C4DFF;--fg:#E0E0E0;--fg2:#8888AA;--obg:#303055;--good:#00E676;--mid:#7C4DFF;--low:#FF5252}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -49,10 +57,20 @@ body{font-family:'Microsoft YaHei UI','PingFang SC',sans-serif;background:var(--
 .hist{background:var(--bg);border-radius:8px;padding:10px 12px;margin:12px 0;font-size:10px;color:var(--fg2);line-height:1.7}
 .hist b{color:#CCCCDD}
 .hist .hv{color:var(--accent);font-weight:700}
+/* 人格卡预览层 */
+#cardWrap{position:fixed;inset:0;background:rgba(10,8,20,.92);z-index:600;display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#cardWrap.show{display:flex}
+.cwIn{max-width:400px;width:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+.cwTitle{color:#CFC8E8;font-size:12px;letter-spacing:1px;text-align:center;line-height:1.6}
+#cardImg{width:100%;border-radius:10px;box-shadow:0 14px 44px rgba(0,0,0,.6);display:block;background:#fff}
+.cwBar{display:flex;gap:8px;width:100%}
+.cwBar button{flex:1;padding:12px 4px;border:none;border-radius:8px;background:#303055;color:#E0E0E0;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .12s}
+.cwBar button:hover{background:#3A3A66}
+.cwBar button.cwMain{flex:2;background:var(--accent);color:#fff}
 footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}footer a{color:var(--accent);text-decoration:none}
 @media print{
   body{background:#fff;color:#000}
-  .tb,.ib,footer,#homeView,#quizView,#mo,.rbtns{display:none!important}
+  .tb,.ib,footer,#homeView,#quizView,#mo,.rbtns,#cardWrap{display:none!important}
   .card{border:none;padding:0;background:#fff;color:#000;min-height:0}
   #resultView{display:block!important;color:#000}
   #resultView h2,#resultView .tsl{color:#333!important}
@@ -62,13 +80,12 @@ footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}foot
   .dd,.summ,.hist,.pcard .pdesc,.pcard .peggd{color:#555}
 }
 </style>
-  <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 </head>
 <body>
 <div class="tb">
   <div style="display:flex;align-items:center;gap:10px"><h1>🧠 MindMirror</h1><span class="sub">永远的兰兰</span></div>
   <div style="display:flex;gap:6px">
-    <a href="https://github.com/podcatcher962/MindMirror/releases/latest" target="_blank" style="background:#4A148C;color:#fff;text-decoration:none;padding:6px 12px;border-radius:4px;font-size:12px;white-space:nowrap;font-weight:600">💻 桌面版</a>
+    <a href="https://github.com/podcatcher962/MindMirror/releases/download/v1.2/MindMirror.apk" target="_blank" style="background:#4A148C;color:#fff;text-decoration:none;padding:6px 12px;border-radius:4px;font-size:12px;white-space:nowrap;font-weight:600" id="btnApk">📱 安卓版</a>
     <button onclick="toggleLang()" style="background:#4A148C;color:#fff;border:none;padding:5px 12px;border-radius:4px;cursor:pointer;font-size:12px" id="langBtn">中/EN</button>
   </div>
 </div>
@@ -78,7 +95,7 @@ footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}foot
   <a href="#" onclick="showM('about');return false" id="lkA">ℹ 关于</a>
 </div>
 <div class="card">
-<div id="homeView"><div class="emoji">🧠</div><h2 id="ht">MindMirror · 人格镜像</h2><div class="hs" id="hs">8题 · 8选项 · 6维画像 · 直指人心</div><button class="bs" onclick="start()" id="sBtn">🚀 开始答题</button><div id="resumeBox" style="font-size:11px;color:#8888AA;margin-top:10px"></div></div>
+<div id="homeView"><div class="emoji">🧠</div><h2 id="ht">MindMirror · 人格镜像</h2><div class="hs" id="hs">8 题 · 6 维画像 · 答完存一张卡</div><button class="bs" onclick="start()" id="sBtn">🚀 开始答题</button><div id="resumeBox" style="font-size:11px;color:#8888AA;margin-top:10px"></div></div>
 <div id="quizView"><div class="pg" id="pg"></div><div class="qt" id="qt"></div><div id="ol"></div></div>
 <div id="resultView">
   <h2 id="rt">🔮 你的人格画像</h2>
@@ -89,6 +106,7 @@ footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}foot
   <div id="rc"></div>
   <div id="hist" class="hist"></div>
   <div class="summ" id="sum"></div>
+  <button class="brs" style="margin-bottom:10px;background:linear-gradient(135deg,#7C4DFF,#5B2FC7);box-shadow:0 6px 20px rgba(124,77,255,.35)" onclick="openCard()" id="bCard">🖼 存成一张图</button>
   <div class="rbtns">
     <button onclick="copyShare()" id="bShare">📋 复制分享</button>
     <button onclick="exportTxt()" id="bExp">💾 导出报告</button>
@@ -98,6 +116,17 @@ footer{text-align:center;color:var(--fg2);font-size:10px;padding:12px 0 8px}foot
 </div>
 </div>
 <footer><a href="https://github.com/podcatcher962/MindMirror" target="_blank">github.com/podcatcher962/MindMirror</a> · © 永远的兰兰</footer>
+<div id="cardWrap">
+  <div class="cwIn">
+    <div class="cwTitle" id="cwTip">长按图片可保存到相册 · 或点「下载图片」</div>
+    <img id="cardImg" alt="MindMirror 人格卡">
+    <div class="cwBar">
+      <button onclick="switchCardTheme()" id="bTheme">🌙 深色</button>
+      <button class="cwMain" onclick="dlCard()" id="bDl">⬇ 下载图片</button>
+      <button onclick="closeCard()" id="bClose">✕</button>
+    </div>
+  </div>
+</div>
 <div id="mo" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:999;align-items:center;justify-content:center">
   <div style="background:#252540;border-radius:10px;max-width:500px;width:90%;max-height:80vh;overflow-y:auto;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,0.4);font-size:13px;line-height:1.7;color:#E0E0E0">
     <h2 style="margin:0 0 12px;font-size:18px;color:#7C4DFF" id="mT"></h2>
@@ -132,15 +161,14 @@ var D=[["好奇心","Curiosity",
   ["有长远规划能力但容易被当下打乱。把三年目标写下来，倒推这个月该做什么。远见不是天赋，是把模糊未来变成具体今天。","You plan ahead but get derailed. Write your 3-year goal, then work backward to this month's task."],
   ["远见偏弱，更多活在当下。回忆一下：多少次'到时候再说'让你错过了更好的选择？从'三个月后我想达成什么'开始练。","You live in the now — a gift, but risky. How often has 'I'll deal with it later' cost you better choices?"]]];
 var L='zh',qList=[],cur=0,scores=[];
-var T={zh:{s:'🚀 开始答题',rs:'🔄 再来一次',rt:'🔮 你的人格画像',ts:'总分',mx:'满分',sum1:'以上评价不是审判——是镜子。',sum2:'今天的画像属于此刻的你。明天的你，可以是全新的版本。',ht:'MindMirror · 人格镜像',hs:'8题 · 8选项 · 6维画像 · 直指人心'},
-en:{s:'🚀 Start 8Q',rs:'🔄 Try Again',rt:'🔮 Your Portrait',ts:'Total',mx:'Max',sum1:'This is not judgment — it\'s a mirror.',sum2:'Today\'s portrait is today\'s you. Tomorrow is unwritten.',ht:'Soul Mirror · MindMirror',hs:'8Q · 8 Opts · 6D Portrait · Honest'}};
-var M={zh:{help:'MindMirror v1.1 说明\n\n1. 每次固定8道题，从42题题库随机\n2. 每题8个选项，没有正确答案\n3. 请选贴近真实想法——不要选"应该"选的\n4. 答完8题生成6维人格画像+深度分析\n5. 分析含尖锐评价、建议、批评或褒扬\n\n题目：人格·时事·科技·历史·经济·哲学·社会\n核心：直指人心。',
+var T={zh:{s:'🚀 开始答题',rs:'🔄 再来一次',rt:'🔮 你的人格画像',ts:'总分',mx:'满分',sum1:'以上评价不是审判——是镜子。',sum2:'今天的画像属于此刻的你。明天的你，可以是全新的版本。',ht:'MindMirror · 人格镜像',hs:'8 题 · 6 维画像 · 答完存一张卡'},
+en:{s:'🚀 Start 8Q',rs:'🔄 Try Again',rt:'🔮 Your Portrait',ts:'Total',mx:'Max',sum1:'This is not judgment — it\'s a mirror.',sum2:'Today\'s portrait is today\'s you. Tomorrow is unwritten.',ht:'Soul Mirror · MindMirror',hs:'8Q · 6D Portrait · Save as a card'}};
+var M={zh:{help:'MindMirror v1.2 说明\n\n1. 每次固定8道题，从42题题库随机\n2. 每题8个选项，没有正确答案\n3. 请选贴近真实想法——不要选"应该"选的\n4. 答完8题生成6维人格画像+深度分析\n5. 「存成一张图」导出竖版人格卡，可切亮/暗卡面\n6. 分析含尖锐评价、建议、批评或褒扬\n\n题目：人格·时事·科技·历史·经济·哲学·社会\n核心：直指人心。',
   disc:'⚠️ 免责\n\n1. 人格探索游戏，非心理学诊断工具。\n2. AI分析仅供娱乐与自我反思参考。\n3. 开发者设计，不代表科学权威。\n4. 如引发不适请暂停寻求专业帮助。\n5. AS-IS无担保。\n\n© 永远的兰兰',
-  about:'MindMirror v1.1\n\n每日八问 · 直指人心\n桌面: Python 3 + tkinter, 11MB\nWeb: 单文件 HTML\n42题题库 × 8选项 × 6维深度分析\nv1.1: 雷达图/人格代号/一键分享/历史对比/导出/彩蛋\n\nGitHub: github.com/podcatcher962/MindMirror\n© 永远的兰兰'},
-en:{help:'MindMirror v1.1 Help\n\n1. 8 random questions from 42 pool\n2. 8 options each, no right answer\n3. Pick honest, not "correct"\n4. 6D portrait + deep analysis\n5. Sharp feedback, real criticism\n\nCore: Piercing honesty.',
-  disc:'Disclaimer\n\n1. Personality game, not diagnostic.\n2. For entertainment & reflection.\n3. Developer-designed.\n4. Seek professional help if distressed.\n5. AS-IS.\n\n© forever-chitanda',
-  about:'MindMirror v1.1 — Soul Mirror\n\nDeep 8Q personality quiz\nDesktop: Python 3, 11MB\nWeb: Single HTML\n42Q x 8 opts x 6D deep analysis\nv1.1: radar chart/persona names/share/history/export/eggs\n\nGitHub: github.com/podcatcher962/MindMirror\n© forever-chitanda'}};
-var L='zh',qList=[],cur=0,scores=[];
+  about:'MindMirror v1.2\n\n每日八问 · 直指人心\n桌面: Python 3 + tkinter, 11MB\nWeb: 单文件 HTML\n42题题库 × 8选项 × 6维深度分析\nv1.2: 人格卡存图（1080x1440 亮/暗双版）\n v1.1: 雷达图/人格代号/一键分享/历史对比/导出/彩蛋\n\nGitHub: github.com/podcatcher962/MindMirror\n© 永远的兰兰'},
+en:{help:'MindMirror v1.2 Help\n\n1. 8 random questions from 42 pool\n2. 8 options each, no right answer\n3. Pick honest, not "correct"\n4. 6D portrait + deep analysis\n5. Sharp feedback, real criticism\n\nCore: Piercing honesty.',
+  disc:'Disclaimer\n\n1. Personality game, not diagnostic.\n2. For entertainment & reflection.\n3. Developer-designed.\n4. Seek professional help if distressed.\n5. AS-IS.\n\n© Lanlan Eternal',
+  about:'MindMirror v1.2 — Soul Mirror\n\nDeep 8Q personality quiz\nDesktop: Python 3, 11MB\nWeb: Single HTML\n42Q x 8 opts x 6D deep analysis\nv1.2: portrait card export (1080x1440, light/dark)\n v1.1: radar/persona/share/history/export/eggs\n\nGitHub: github.com/podcatcher962/MindMirror\n© Lanlan Eternal'}};
 var DIMN=['好奇心','知识广度','批判思维','同理心','勇气','远见'];
 var DIMN_EN=['Curiosity','Knowledge','Critical','Empathy','Courage','Vision'];
 var PKEY=['curiosity','knowledge','critical','empathy','courage','vision'];
@@ -228,6 +256,204 @@ function exportTxt(){
 }
 function printR(){window.print()}
 
+/* ===== 人格卡 1080x1440 ===== */
+var CARD_DARK=false,CARD_URL='';
+var CFONT='"PingFang SC","Microsoft YaHei UI","Noto Sans CJK SC","Source Han Sans SC","Heiti SC",sans-serif';
+
+function cPal(dark){
+  return dark
+   ?{bg1:'#14122A',bg2:'#221E42',line:'#37305F',ink:'#F4F0FF',ink2:'#A9A2C8',ink3:'#7E7699',
+     ac:'#A78BFF',acFill:'rgba(167,139,255,.28)',gold:'#FFD98A',goldBg:'rgba(255,217,138,.12)',
+     barBg:'rgba(167,139,255,.15)',barFg:'rgba(167,139,255,.52)'}
+   :{bg1:'#FDFBF7',bg2:'#F1EADD',line:'#E1D7C3',ink:'#1D1A2B',ink2:'#5E5868',ink3:'#A79D89',
+     ac:'#5B31D6',acFill:'rgba(91,49,214,.20)',gold:'#8A6207',goldBg:'rgba(198,150,20,.15)',
+     barBg:'#E4DAC6',barFg:'rgba(91,49,214,.40)'};
+}
+function rrPath(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);
+  g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);
+  g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
+}
+var NOPUSH='，。、；：？！）〕」』”’…—～·';
+function cWrap(g,text,maxW){
+  var out=[],cur='';
+  var lat=(String(text).match(/[a-zA-Z]/g)||[]).length > text.length*0.55;
+  if(lat){
+    var ws=String(text).split(/\s+/);
+    for(var k=0;k<ws.length;k++){
+      var tt=cur?cur+' '+ws[k]:ws[k];
+      if(g.measureText(tt).width>maxW&&cur){out.push(cur);cur=ws[k]}else cur=tt;
+    }
+    if(cur)out.push(cur);
+    return out;
+  }
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(g.measureText(cur+c).width>maxW&&cur){
+      if(NOPUSH.indexOf(c)>=0){out.push(cur+c);cur='';continue}
+      out.push(cur);cur=c;
+    }else cur+=c;
+  }
+  if(cur)out.push(cur);
+  return out;
+}
+function fitFont(g,text,base,maxW){
+  var s=base;
+  for(;;){
+    g.font='800 '+s+'px '+CFONT;
+    if(g.measureText(text).width<=maxW||s<=36)break;
+    s-=2;
+  }
+  return s;
+}
+
+function drawCard(dark){
+  var W=1080,H=1440;
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var g=cv.getContext('2d');
+  var C=cPal(dark),p=persona(),t=totalS(),pct=pctS(),zh=(L=='zh');
+  var nm=zh?DIMN:DIMN_EN;
+
+  var bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,C.bg1);bg.addColorStop(1,C.bg2);
+  g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.strokeStyle=C.line;g.lineWidth=2;g.strokeRect(44,44,W-88,H-88);
+
+  g.textBaseline='alphabetic';g.textAlign='left';
+  g.fillStyle=C.ink2;g.font='600 26px '+CFONT;
+  g.fillText(zh?'MindMirror · 人格镜像':'MindMirror · Soul Mirror',92,126);
+  g.textAlign='right';g.fillStyle=C.ink3;g.font='20px '+CFONT;
+  g.fillText('podcatcher962.github.io/MindMirror',988,124);
+  g.strokeStyle=C.line;g.lineWidth=1;
+  g.beginPath();g.moveTo(92,158);g.lineTo(988,158);g.stroke();
+
+  /* 事件徽章 */
+  if(p.egg){
+    g.font='600 26px '+CFONT;
+    var ew=g.measureText(p.egg.n).width+70,eh=56,ex=(W-ew)/2,ey=194;
+    rrPath(g,ex,ey,ew,eh,28);
+    g.fillStyle=C.goldBg;g.fill();
+    g.strokeStyle=C.gold;g.lineWidth=1.4;g.stroke();
+    g.fillStyle=C.gold;g.textAlign='center';g.textBaseline='middle';
+    g.fillText(p.egg.n,W/2,ey+eh/2+1);
+    g.textBaseline='alphabetic';
+  }
+
+  /* 人格代号 */
+  var p1=zh?PZ[PKEY[p.top]].zh:PZ[PKEY[p.top]].en;
+  var p2=zh?PZ[PKEY[p.sec]].zh:PZ[PKEY[p.sec]].en;
+  g.textAlign='center';g.fillStyle=C.ink;
+  fitFont(g,p1,82,880);
+  g.fillText(p1,W/2,322);
+  if(p.sec!==p.top){
+    g.fillStyle=C.ac;g.font='600 40px '+CFONT;
+    g.fillText('· '+p2,W/2,382);
+  }
+
+  /* 判词 */
+  g.font='30px '+CFONT;g.fillStyle=C.ink2;
+  var lines=cWrap(g,p.desc,900).slice(0,2);
+  var ly=444;
+  for(var i=0;i<lines.length;i++){g.fillText(lines[i],W/2,ly+i*46);}
+
+  /* 雷达 */
+  var cx=W/2,cy=790,R=195,a0=-Math.PI/2,mx=0;
+  for(var i=0;i<6;i++)if(scores[i]>mx)mx=scores[i];
+  for(var lv=1;lv<=4;lv++){
+    g.beginPath();
+    for(var i=0;i<6;i++){
+      var a=a0+i*Math.PI/3,r=R*lv/4,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+      i?g.lineTo(x,y):g.moveTo(x,y);
+    }
+    g.closePath();g.strokeStyle=C.line;g.lineWidth=1.2;g.stroke();
+  }
+  for(var i=0;i<6;i++){
+    var a=a0+i*Math.PI/3;
+    g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a));
+    g.strokeStyle=C.line;g.lineWidth=1;g.stroke();
+  }
+  g.beginPath();
+  for(var i=0;i<6;i++){
+    var v=scores[i]/24,a=a0+i*Math.PI/3,x=cx+v*R*Math.cos(a),y=cy+v*R*Math.sin(a);
+    i?g.lineTo(x,y):g.moveTo(x,y);
+  }
+  g.closePath();g.fillStyle=C.acFill;g.fill();
+  g.strokeStyle=C.ac;g.lineWidth=3;g.stroke();
+  for(var i=0;i<6;i++){
+    var v=scores[i]/24,a=a0+i*Math.PI/3,x=cx+v*R*Math.cos(a),y=cy+v*R*Math.sin(a);
+    g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.fillStyle=C.ac;g.fill();
+  }
+  g.textAlign='center';g.textBaseline='middle';
+  for(var i=0;i<6;i++){
+    var a=a0+i*Math.PI/3,lx=cx+(R+40)*Math.cos(a),lyy=cy+(R+40)*Math.sin(a);
+    var hi=(scores[i]===mx&&mx>=17);
+    g.font=(hi?'700 ':'')+'24px '+CFONT;
+    g.fillStyle=hi?C.ac:C.ink3;
+    g.fillText(nm[i],lx,lyy);
+  }
+  g.textBaseline='alphabetic';
+
+  /* 六维两列 */
+  var colW=418,y0=1104,rowH=76;
+  for(var i=0;i<6;i++){
+    var ci=(i%2),ri=Math.floor(i/2);
+    var bx=92+ci*478,by=y0+ri*rowH;
+    var pv=Math.round(scores[i]/24*100);
+    var hit=(scores[i]===mx&&mx>=17);
+    g.textAlign='left';g.font=(hit?'700 ':'500 ')+'25px '+CFONT;
+    g.fillStyle=hit?C.ac:C.ink;
+    g.fillText(nm[i],bx,by);
+    g.textAlign='right';g.font='700 26px '+CFONT;
+    g.fillStyle=hit?C.ac:C.ink2;
+    g.fillText(pv+'%',bx+colW,by);
+    rrPath(g,bx,by+16,colW,7,3.5);
+    g.fillStyle=C.barBg;g.fill();
+    if(pv>0){rrPath(g,bx,by+16,Math.max(6,colW*pv/100),7,3.5);g.fillStyle=hit?C.ac:C.barFg;g.fill();}
+  }
+
+  /* 底栏 */
+  g.strokeStyle=C.line;g.lineWidth=1;
+  g.beginPath();g.moveTo(92,1320);g.lineTo(988,1320);g.stroke();
+  g.textAlign='left';g.fillStyle=C.ink2;g.font='600 26px '+CFONT;
+  if(mx>0){
+    var mi=0;for(var i2=0;i2<6;i2++)if(scores[i2]===mx){mi=i2;break}
+    g.fillText((zh?'最强维度　':'Top: ')+nm[mi]+'  '+Math.round(mx/24*100)+'%',92,1360);
+  }else{
+    g.fillText((zh?'总分 ':'Total ')+t+' / 144',92,1360);
+  }
+  g.textAlign='right';g.fillStyle=C.ink2;g.font='22px '+CFONT;
+  g.fillText('永远的兰兰 · Lanlan Eternal',988,1360);
+
+  return cv;
+}
+
+function openCard(){
+  try{
+    var cv=drawCard(CARD_DARK);
+    CARD_URL=cv.toDataURL('image/png');
+    document.getElementById('cardImg').src=CARD_URL;
+    document.getElementById('bTheme').textContent=CARD_DARK?(L=='zh'?'☀ 浅色':'☀ Light'):(L=='zh'?'🌙 深色':'🌙 Dark');
+    document.getElementById('bDl').textContent=L=='zh'?'⬇ 下载图片':'⬇ Download';
+    document.getElementById('cwTip').textContent=L=='zh'?'长按图片可保存到相册 · 或点「下载图片」':'Long-press to save, or tap Download';
+    document.getElementById('cardWrap').classList.add('show');
+  }catch(e){toast((L=='zh'?'生成失败：':'Failed: ')+e.message)}
+}
+function switchCardTheme(){CARD_DARK=!CARD_DARK;openCard()}
+function closeCard(){document.getElementById('cardWrap').classList.remove('show')}
+function dlCard(){
+  if(!CARD_URL)return;
+  var d=new Date();
+  var fn='MindMirror-'+(L=='zh'?persona().name:'portrait')+'-'+(d.getMonth()+1)+d.getDate()+'.png';
+  fn=fn.replace(/[\\/:*?"<>|]/g,'');
+  var a=document.createElement('a');
+  a.href=CARD_URL;a.download=fn;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){a.remove()},400);
+  toast(L=='zh'?'已保存，去相册/下载目录看看':'Saved');
+}
+
 function saveHist(){
   try{var h=JSON.parse(localStorage.getItem(HIST_KEY)||'[]');h.unshift({t:new Date().toISOString().slice(0,16),n:persona().name,total:totalS(),pct:pctS(),s:scores.slice()});if(h.length>10)h.length=10;localStorage.setItem(HIST_KEY,JSON.stringify(h))}catch(e){}
 }
@@ -277,6 +503,7 @@ function toggleLang(){
   document.getElementById('lkD').textContent=L=='zh'?'⚠ 免责':'⚠ Disclaimer';
   document.getElementById('lkA').textContent=L=='zh'?'ℹ 关于':'ℹ About';
   document.getElementById('bShare').textContent=L=='zh'?'📋 复制分享':'📋 Share';
+  document.getElementById('bCard').textContent=L=='zh'?'🖼 存成一张图':'🖼 Save as image';
   document.getElementById('bExp').textContent=L=='zh'?'💾 导出报告':'💾 Export';
   document.getElementById('bPrint').textContent=L=='zh'?'🖨 存 PDF':'🖨 PDF';
   resumeBox();
@@ -284,6 +511,5 @@ function toggleLang(){
 function showM(k){var t=k=='help'?'📖 MindMirror':k=='disc'?'⚠️ Disclaimer':'ℹ About';document.getElementById('mT').textContent=t;document.getElementById('mB').textContent=M[L][k];document.getElementById('mo').style.display='flex';document.getElementById('mo').onclick=function(e){if(e.target===this)this.style.display='none'}}
 resumeBox();
 </script>
-<div id="busuanzi_container_page_pv" style="text-align:center;font-size:12px;color:#888;margin:18px 0 10px;display:none">👁 本页访问 <span id="busuanzi_value_page_pv"></span> 次<span id="busuanzi_container_site_uv"> · 访客 <span id="busuanzi_value_site_uv"></span> 人</span></div>
 </body>
 </html>
